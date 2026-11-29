@@ -29,3 +29,7 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 印签授权场景：当前操作审核人、动作发生时间（ISO 字符串）和动作附带字段（如印签编号）
+    operator: str | None = None
+    at: str | None = None
+    values: dict[str, Any] = Field(default_factory=dict)

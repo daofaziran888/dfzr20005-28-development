@@ -64,7 +64,8 @@ def export_entries(
         values = [item.get("id"), *(item.get(field, "") for field in service.LIST_FIELDS),
                   item.get("status", "")]
         writer.writerow([
-            "'" + str(value) if str(value or "").startswith(("=", "+", "-", "@")) else value
+            "'" + str(value) if str(value or "").startswith(("=", "+", "-", "@"))
+            else ("、".join(str(part) for part in value) if isinstance(value, (list, tuple)) else value)
             for value in values
         ])
     return StreamingResponse(
@@ -94,5 +95,11 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    entry, message = service.run_action(
+        entry_id,
+        payload.action.strip(),
+        values=payload.values,
+        operator=(payload.operator or "").strip(),
+        at=payload.at,
+    )
     return ActionResult(ok=entry is not None, message=message, entry=entry)

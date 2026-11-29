@@ -14,6 +14,10 @@ export type ModuleMeta = {
   entity: string
   desc: string
   fields: string[]
+  // 登记弹窗里真正必填的字段；默认全部字段必填，印签凭据等不可手工登记的模块为空
+  requiredFields?: string[]
+  // 印签凭据这类只能由流程生成、不允许手工登记的模块
+  creatable?: boolean
   statuses: string[]
   actions: string[]
   actionTargets: Record<string, string>
@@ -30,6 +34,7 @@ export type PageResult = {
 export type ActionResult = {
   ok: boolean
   message: string
+  entry?: EntryRow
 }
 
 export type OverviewResult = {

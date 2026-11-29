@@ -44,8 +44,8 @@ class QualityLabService(BaseModuleService):
                 if not store.exists_confirmed("filling_line", fid):
                     return False, f"关联灌装批次 {fid} 未确认，请先确认灌装批次后再签发报告"
 
-                # 检查标签是否已审核通过
+                # 检查标签是否已审核通过（已确认或已实际印出都算审核通过）
                 label_records = store.find_by_field("label_design", "关联灌装批次", str(fid))
-                if not any(r.get("status") == "已确认" for r in label_records):
+                if not any(r.get("status") in ("已确认", "已印出") for r in label_records):
                     return False, f"灌装批次 {fid} 的标签尚未审核通过，请先完成标签审核后再签发检测报告"
         return True, ""
